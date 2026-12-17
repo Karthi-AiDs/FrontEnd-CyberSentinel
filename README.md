@@ -52,6 +52,21 @@ Alternatively, you can place `CYBERSENTINEL_OPERATOR_API_KEY = "<your-local-oper
 
 ## Running Frontend Tests
 
+### Unit Tests (Fast, Mocked D01 Fixtures)
+
 ```bash
-pytest -q
+pytest tests/test_frontend.py -q
+```
+
+### Real HTTP Integration Tests (Phase D03)
+
+Integration tests in `tests/integration/test_d03_integration.py` launch an isolated ephemeral FastAPI `uvicorn` server on localhost with a temporary SQLite database and test-only API keys:
+
+```bash
+# Optional if the backend repository is not a sibling directory named MiniProject_CyberAI or CyberSentinel:
+# $env:CYBERSENTINEL_BACKEND_DIR = "<path-to-MiniProject_CyberAI>"
+# Optional if backend dependencies live in a separate Python environment:
+# $env:CYBERSENTINEL_BACKEND_PYTHON = "<path-to-backend-python>"
+
+pytest tests/integration -q
 ```

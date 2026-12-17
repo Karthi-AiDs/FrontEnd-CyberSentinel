@@ -78,7 +78,7 @@ def build_networkx_graph(graph_data: dict[str, Any]) -> nx.DiGraph:
             continue
         src = str(edge.get("source_id", ""))
         dst = str(edge.get("target_id", ""))
-        if not src or not dst:
+        if not src or not dst or src not in dg.nodes or dst not in dg.nodes:
             continue
         edge_kind = str(edge.get("edge_kind", "CONFIGURED_RELATIONSHIP"))
         is_potential = bool(

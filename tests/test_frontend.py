@@ -313,6 +313,15 @@ class TestApiClientHandling:
             client.run_scenario("SCENARIO_6")
         assert exc_inc.value.error_code == "IncompleteResponse"
 
+        resp_bad_type = MagicMock(spec=requests.Response, status_code=200, headers={})
+        bad_payload = _make_scenario_6_payload()
+        bad_payload["events_count"] = "four"
+        resp_bad_type.json.return_value = bad_payload
+        session.request.return_value = resp_bad_type
+        with pytest.raises(ApiClientError) as exc_type:
+            client.run_scenario("SCENARIO_6")
+        assert exc_type.value.error_code == "IncompleteResponse"
+
 
 class TestResponseParsingAndDisplayLogic:
     def test_normal_operation_no_threat_and_no_containment(self) -> None:
@@ -376,6 +385,25 @@ class TestGraphConstructionAndBounds:
         assert payload["truncated"] is True
         assert payload["graph"]["truncated"] is True
         assert any("truncated" in note for note in payload["truncation_notes"])
+
+    def test_dangling_edges_do_not_create_phantom_nodes(self) -> None:
+        graph_data = {
+            "nodes": [
+                {"node_id": "agent-research", "name": "Research Agent", "node_type": "AGENT"},
+            ],
+            "edges": [
+                {
+                    "edge_id": "dangling-1",
+                    "source_id": "agent-research",
+                    "target_id": "missing-node",
+                    "edge_kind": "CONFIGURED_RELATIONSHIP",
+                    "label": "CONFIGURED: INVOKES",
+                }
+            ],
+        }
+        dg = build_networkx_graph(graph_data)
+        assert list(dg.nodes) == ["agent-research"]
+        assert dg.number_of_edges() == 0
 
 
 class TestSessionStateAndDuplicatePrevention:

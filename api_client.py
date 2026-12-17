@@ -231,11 +231,30 @@ class CyberSentinelApiClient:
             f"/api/v1/demo/scenarios/{encoded_id}/run",
             require_auth=True,
         )
-        required_keys = ("scenario_id", "events_count", "denied_actions_count", "signals_count")
+        required_keys = (
+            "scenario_id",
+            "events_count",
+            "denied_actions_count",
+            "signals_count",
+            "suspicious_behavior_detected",
+        )
         missing = [k for k in required_keys if k not in payload]
         if missing:
             raise ApiClientError(
                 f"Incomplete scenario run response from backend (missing: {', '.join(missing)}).",
+                status_code=200,
+                error_code="IncompleteResponse",
+            )
+        for int_key in ("events_count", "denied_actions_count", "signals_count"):
+            if isinstance(payload[int_key], bool) or not isinstance(payload[int_key], int):
+                raise ApiClientError(
+                    f"Malformed scenario run response from backend (invalid type for '{int_key}').",
+                    status_code=200,
+                    error_code="IncompleteResponse",
+                )
+        if not isinstance(payload["suspicious_behavior_detected"], bool):
+            raise ApiClientError(
+                "Malformed scenario run response from backend (invalid type for 'suspicious_behavior_detected').",
                 status_code=200,
                 error_code="IncompleteResponse",
             )

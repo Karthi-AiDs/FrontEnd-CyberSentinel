@@ -7,6 +7,7 @@ POST /api/v1/demo/scenarios/{scenario_id}/run without automatic reruns.
 
 from __future__ import annotations
 
+import html
 import streamlit as st
 
 from api_client import ApiClientError, CyberSentinelApiClient
@@ -92,11 +93,14 @@ selected_id = st.selectbox(
 st.session_state[KEY_SELECTED_SCENARIO] = selected_id
 
 selected_meta = scenario_by_id[selected_id]
+safe_title = html.escape(str(selected_meta["title"]))
+safe_id = html.escape(str(selected_id))
+safe_desc = html.escape(str(selected_meta["description"]))
 st.markdown(
     f"""
     <div class="cs-card">
-        <strong>{selected_meta['title']}</strong> (<code>{selected_id}</code>)<br/>
-        <span class="cs-muted">{selected_meta['description']}</span>
+        <strong>{safe_title}</strong> (<code>{safe_id}</code>)<br/>
+        <span class="cs-muted">{safe_desc}</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -126,12 +130,14 @@ metrics = summarize_simulation_metrics(latest)
 st.divider()
 st.subheader(f"Simulation Result: {metrics['title']} ({metrics['scenario_id']})")
 
+safe_status = html.escape(str(metrics["threat_status_label"]))
+safe_explanation = html.escape(build_plain_english_explanation(latest))
 if metrics["suspicious_behavior_detected"]:
     st.markdown(
         f"""
         <div class="cs-card-threat">
-            <strong>Status: {metrics['threat_status_label']}</strong><br/>
-            {build_plain_english_explanation(latest)}
+            <strong>Status: {safe_status}</strong><br/>
+            {safe_explanation}
         </div>
         """,
         unsafe_allow_html=True,
@@ -140,8 +146,8 @@ else:
     st.markdown(
         f"""
         <div class="cs-card-safe">
-            <strong>Status: {metrics['threat_status_label']}</strong><br/>
-            {build_plain_english_explanation(latest)}
+            <strong>Status: {safe_status}</strong><br/>
+            {safe_explanation}
         </div>
         """,
         unsafe_allow_html=True,
